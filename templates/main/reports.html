@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}রিপোর্ট - Finance Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-bold">📈 রিপোর্ট</h1>
+        <p class="text-slate-400 mt-1">আপনার আর্থিক বিশ্লেষণ দেখুন</p>
+    </div>
+    <div class="flex gap-3">
+        <select id="periodSelect" onchange="updatePeriod(this.value)" class="bg-slate-800 border border-slate-600 rounded-xl px-4 py-2 focus:outline-none focus:border-primary">
+            <option value="30">শেষ ৩০ দিন</option>
+            <option value="90">শেষ ৩ মাস</option>
+            <option value="180">শেষ ৬ মাস</option>
+            <option value="365">সম্পূর্ণ বছর</option>
+        </select>
+        <button onclick="exportReport()" class="px-4 py-2 bg-accent rounded-xl hover:bg-accent/80 transition-colors">
+            <i class="fas fa-download mr-2"></i>রপ্তানি
+        </button>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="glass rounded-xl p-4">
+        <p class="text-sm text-slate-400">মোট আয়</p>
+        <p class="text-xl font-bold text-success">{{ currency_symbol }}{{ "{:,.2f}".format(summary.total_income) }}</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-sm text-slate-400">মোট খরচ</p>
+        <p class="text-xl font-bold text-danger">{{ currency_symbol }}{{ "{:,.2f}".format(summary.total_expense) }}</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-sm text-slate-400">নিট সঞ্চয়</p>
+        <p class="text-xl font-bold text-accent">{{ currency_symbol }}{{ "{:,.2f}".format(summary.total_income - summary.total_expense) }}</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-sm text-slate-400">সঞ্চয় হার</p>
+        <p class="text-xl font-bold text-primary">{{ summary.savings_rate|int }}%</p>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-bold mb-4">আয় বনাম খরচ</h3>
+        <canvas id="incomeExpenseChart"></canvas>
+    </div>
+    <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-bold mb-4">ব্যয় বিশ্লেষণ</h3>
+        <canvas id="expenseBreakdownChart"></canvas>
+    </div>
+</div>
+
+<!-- Monthly Trend -->
+<div class="glass rounded-2xl p-6 mb-8">
+    <h3 class="text-lg font-bold mb-4">মাসিক প্রবণতা</h3>
+    <canvas id="monthlyTrendChart"></canvas>
+</div>
+
+<!-- Category Breakdown Table -->
+<div class="glass rounded-2xl p-6">
+    <h3 class="text-lg font-bold mb-6">ক্যাটাগরি অনুযায়ী বিশ্লেষণ</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-slate-700">
+                    <th class="text-left py-3 px-4">ক্যাটাগরি</th>
+                    <th class="text-right py-3 px-4">পরিমাণ</th>
+                    <th class="text-right py-3 px-4">লেনদেন সংখ্যা</th>
+                    <th class="text-right py-3 px-4">গড়</th>
+                    <th class="text-right py-3 px-4">শতকরা</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in category_data %}
+                <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: {{ cat.color }}30; color: {{ cat.color }}">
+                                <i class="{{ cat.icon or 'fas fa-tag' }} text-sm"></i>
+                            </div>
+                            <span>{{ cat.name }}</span>
+                        </div>
+                    </td>
+                    <td class="text-right py-3 px-4 font-medium">{{ currency_symbol }}{{ "{:,.2f}".format(cat.total) }}</td>
+                    <td class="text-right py-3 px-4 text-slate-400">{{ cat.count }}</td>
+                    <td class="text-right py-3 px-4 text-slate-400">{{ currency_symbol }}{{ "{:,.2f}".format(cat.average) }}</td>
+                    <td class="text-right py-3 px-4">
+                        <span class="px-2 py-1 rounded-full text-sm bg-slate-700">{{ cat.percentage|int }}%</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let incomeExpenseChart, expenseBreakdownChart, monthlyTrendChart;
+
+function initCharts(data) {
+    // Income vs Expense Chart
+    const ctx1 = document.getElementById('incomeExpenseChart').getContext('2d');
+    incomeExpenseChart = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: data.months,
+            datasets: [{
+                label: 'আয়',
+                data: data.income,
+                backgroundColor: 'rgba(34, 197, 94, 0.8)',
+                borderRadius: 8
+            }, {
+                label: 'খরচ',
+                data: data.expense,
+                backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: '#94a3b8' } } },
+            scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } } }
+        }
+    });
+
+    // Expense Breakdown
+    const ctx2 = document.getElementById('expenseBreakdownChart').getContext('2d');
+    expenseBreakdownChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: data.category_labels,
+            datasets: [{
+                data: data.category_values,
+                backgroundColor: data.category_colors,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'right', labels: { color: '#94a3b8', padding: 15 } } }
+        }
+    });
+
+    // Monthly Trend
+    const ctx3 = document.getElementById('monthlyTrendChart').getContext('2d');
+    monthlyTrendChart = new Chart(ctx3, {
+        type: 'line',
+        data: {
+            labels: data.months,
+            datasets: [{
+                label: 'আয়',
+                data: data.income,
+                borderColor: '#22c55e',
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                fill: true,
+                tension: 0.4
+            }, {
+                label: 'খরচ',
+                data: data.expense,
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { labels: { color: '#94a3b8' } } },
+            scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } } }
+        }
+    });
+}
+
+function updatePeriod(days) {
+    fetch(`/api/reports?period=${days}`).then(r => r.json()).then(data => {
+        // Update charts with new data
+        incomeExpenseChart.data.labels = data.months;
+        incomeExpenseChart.data.datasets[0].data = data.income;
+        incomeExpenseChart.data.datasets[1].data = data.expense;
+        incomeExpenseChart.update();
+
+        expenseBreakdownChart.data.labels = data.category_labels;
+        expenseBreakdownChart.data.datasets[0].data = data.category_values;
+        expenseBreakdownChart.update();
+
+        monthlyTrendChart.data.labels = data.months;
+        monthlyTrendChart.data.datasets[0].data = data.income;
+        monthlyTrendChart.data.datasets[1].data = data.expense;
+        monthlyTrendChart.update();
+    });
+}
+
+function exportReport() {
+    window.location.href = '/reports/export?format=pdf';
+}
+
+// Initialize with data
+const reportData = {{ report_data|tojson }};
+initCharts(reportData);
+</script>
+{% endblock %}

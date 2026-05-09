@@ -1,0 +1,70 @@
+# ========================================
+# .gitignore
+# ========================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+ENV/
+
+# Flask
+instance/
+.webassets-cache
+*.log
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups
+backups/
+*.bak
+
+# Docker
+.docker/
+
+# Node (if using npm)
+node_modules/
+npm-debug.log
+
+# SSL Certificates
+ssl/
+*.pem
+*.crt
+*.key
+
+# Build
+dist/
+build/
+
+# Test
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Secrets
+secrets/
+credentials.json
+*.secret

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}রেজিস্টার - Finance Tracker{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <!-- Logo -->
+        <div class="text-center mb-8 animate-fade-in">
+            <div class="w-20 h-20 bg-gradient-to-br from-primary to-secondary rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-primary/30">
+                <i class="fas fa-coins text-white text-3xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Finance Tracker</h1>
+            <p class="text-slate-400 mt-2">নতুন একাউন্ট তৈরি করুন</p>
+        </div>
+        
+        <!-- Register Form -->
+        <div class="glass rounded-2xl p-8 animate-fade-in" style="animation-delay: 0.1s">
+            <h2 class="text-2xl font-bold mb-6 text-center">রেজিস্ট্রেশন করুন 🚀</h2>
+            
+            <form method="POST" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">নাম (ঐচ্ছিক)</label>
+                        <input type="text" name="first_name" 
+                               class="w-full bg-slate-800/50 border border-slate-600 rounded-xl py-2.5 px-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                               placeholder="নাম">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">উপাধি (ঐচ্ছিক)</label>
+                        <input type="text" name="last_name" 
+                               class="w-full bg-slate-800/50 border border-slate-600 rounded-xl py-2.5 px-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                               placeholder="উপাধি">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">ইউজারনেম *</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                            <i class="fas fa-at"></i>
+                        </span>
+                        <input type="text" name="username" required 
+                               class="w-full bg-slate-800/50 border border-slate-600 rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                               placeholder="ইউজারনেম">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">ইমেইল *</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                            <i class="fas fa-envelope"></i>
+                        </span>
+                        <input type="email" name="email" required 
+                               class="w-full bg-slate-800/50 border border-slate-600 rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                               placeholder="example@email.com">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">পাসওয়ার্ড *</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" name="password" required minlength="6"
+                               class="w-full bg-slate-800/50 border border-slate-600 rounded-xl py-3 pl-12 pr-12 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                               placeholder="কমপক্ষে ৬ অক্ষর">
+                        <button type="button" onclick="togglePassword(this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">পাসওয়ার্ড নিশ্চিত করুন *</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" name="confirm_password" required 
+                               class="w-full bg-slate-800/50 border border-slate-600 rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                               placeholder="পাসওয়ার্ড আবার দিন">
+                    </div>
+                </div>
+                
+                <div class="text-sm text-slate-400">
+                    রেজিস্ট্রেশন করে আপনি আমাদের <a href="#" class="text-primary hover:underline">নিয়মাবলী</a> মেনে নিচ্ছেন।
+                </div>
+                
+                <button type="submit" class="w-full bg-gradient-to-r from-primary to-secondary py-3 rounded-xl font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                    <span>রেজিস্ট্রেশন করুন</span>
+                    <i class="fas fa-user-plus"></i>
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center text-slate-400">
+                ইতিমধ্যে একাউন্ট আছে? <a href="{{ url_for('auth.login') }}" class="text-primary hover:underline">লগইন করুন</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function togglePassword(btn) {
+        const input = btn.parentElement.querySelector('input');
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+</script>
+{% endblock %}

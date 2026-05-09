@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}৫০০ - সার্ভার এরর - Finance Tracker{% endblock %}
+
+{% block content %}
+<div class="min-h-[60vh] flex items-center justify-center">
+    <div class="text-center">
+        <div class="w-32 h-32 bg-danger/20 rounded-full flex items-center justify-center mx-auto mb-6 animate-pulse">
+            <span class="text-6xl font-bold text-danger">500</span>
+        </div>
+        <h1 class="text-3xl font-bold mb-4">সার্ভার সমস্যা!</h1>
+        <p class="text-slate-400 mb-8 max-w-md mx-auto">দুঃখিত, কিছু ভুল হয়েছে। আমাদের টিম কাজ করছে। দয়া করে কিছুক্ষণ পরে আবার চেষ্টা করুন।</p>
+        <div class="flex gap-4 justify-center">
+            <a href="{{ url_for('main.dashboard') }}" class="px-6 py-3 bg-primary rounded-xl hover:bg-primary/80 transition-colors">
+                <i class="fas fa-home mr-2"></i>ড্যাশবোর্ড
+            </a>
+            <button onclick="location.reload()" class="px-6 py-3 bg-slate-700 rounded-xl hover:bg-slate-600 transition-colors">
+                <i class="fas fa-redo mr-2"></i>রিফ্রেশ
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

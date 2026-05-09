@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}বাজেট - Finance Tracker{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-bold">📊 বাজেট</h1>
+        <p class="text-slate-400 mt-1">মাসিক ব্যয়ের লিমিট সেট করুন</p>
+    </div>
+    <button onclick="showAddModal()" class="px-6 py-3 bg-gradient-to-r from-primary to-secondary rounded-xl font-medium hover:opacity-90 transition-opacity flex items-center gap-2">
+        <i class="fas fa-plus"></i>
+        <span>নতুন বাজেট</span>
+    </button>
+</div>
+
+<!-- Budget Summary -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="glass rounded-xl p-4">
+        <p class="text-sm text-slate-400">মোট বাজেট</p>
+        <p class="text-xl font-bold text-white">{{ currency_symbol }}{{ "{:,.2f}".format(summary.total_budget) }}</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-sm text-slate-400">মোট খরচ হয়েছে</p>
+        <p class="text-xl font-bold text-warning">{{ currency_symbol }}{{ "{:,.2f}".format(summary.total_spent) }}</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-sm text-slate-400">বাকি আছে</p>
+        <p class="text-xl font-bold text-success">{{ currency_symbol }}{{ "{:,.2f}".format(summary.remaining) }}</p>
+    </div>
+    <div class="glass rounded-xl p-4">
+        <p class="text-sm text-slate-400">গড় ব্যবহার</p>
+        <p class="text-xl font-bold text-primary">{{ summary.avg_usage }}%</p>
+    </div>
+</div>
+
+<!-- Budget Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for budget in budgets %}
+    <div class="glass rounded-2xl p-6 {% if budget.percentage > 90 %}border-danger/50{% elif budget.percentage > 70 %}border-warning/50{% endif %}">
+        <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: {{ budget.category.color }}30; color: {{ budget.category.color }}">
+                    <i class="fas fa-tag"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold">{{ budget.category.name }}</h3>
+                    <p class="text-xs text-slate-400">{{ budget.period|title }} বাজেট</p>
+                </div>
+            </div>
+            <div class="flex gap-1">
+                <button onclick="showEditModal({{ budget.id }})" class="p-2 hover:bg-slate-700 rounded-lg transition-colors">
+                    <i class="fas fa-edit text-slate-400"></i>
+                </button>
+                <button onclick="confirmAction('{{ url_for('main.delete_budget', id=budget.id) }}', 'এই বাজেট মুছে ফেলতে চান?')" class="p-2 hover:bg-slate-700 rounded-lg transition-colors">
+                    <i class="fas fa-trash text-slate-400"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="mb-4">
+            <div class="flex justify-between text-sm mb-2">
+                <span class="text-slate-400">ব্যয়</span>
+                <span class="font-medium">{{ currency_symbol }}{{ "{:,.2f}".format(budget.spent) }} / {{ currency_symbol }}{{ "{:,.2f}".format(budget.amount) }}</span>
+            </div>
+            <div class="w-full bg-slate-700 rounded-full h-3 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 relative
+                            {% if budget.percentage > 90 %}bg-danger
+                            {% elif budget.percentage > 70 %}bg-warning
+                            {% else %}bg-success{% endif %}"
+                     style="width: {{ [budget.percentage, 100]|min }}%">
+                    {% if budget.percentage > 100 %}
+                    <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-white">+{{ (budget.percentage - 100)|int }}%</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex justify-between text-sm">
+            <span class="text-slate-400">
+                {% if budget.amount - budget.spent > 0 %}
+                {{ currency_symbol }}{{ "{:,.2f}".format(budget.amount - budget.spent) }} বাকি
+                {% else %}
+                {{ currency_symbol }}{{ "{:,.2f}".format(budget.spent - budget.amount) }} অতিরিক্ত
+                {% endif %}
+            </span>
+            <span class="font-bold {% if budget.percentage > 90 %}text-danger{% elif budget.percentage > 70 %}text-warning{% else %}text-success{% endif %}">
+                {{ budget.percentage|int }}%
+            </span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not budgets %}
+<div class="text-center py-16 glass rounded-2xl">
+    <div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-chart-pie text-slate-600 text-3xl"></i>
+    </div>
+    <h3 class="text-xl font-bold mb-2">কোনো বাজেট নেই</h3>
+    <p class="text-slate-400 mb-6">ক্যাটাগরি অনুযায়ী বাজেট সেট করুন</p>
+    <button onclick="showAddModal()" class="px-6 py-3 bg-primary rounded-xl font-medium hover:bg-primary/80 transition-colors">
+        <i class="fas fa-plus mr-2"></i>নতুন বাজেট তৈরি করুন
+    </button>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const categories = {{ categories|tojson }};
+
+function showAddModal(budget = null) {
+    const isEdit = budget !== null;
+    const modal = `
+    <div class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop" onclick="closeModal(event)">
+        <div class="glass rounded-2xl p-6 w-full max-w-md mx-4 animate-fade-in" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">${isEdit ? 'বাজেট সম্পাদনা' : 'নতুন বাজেট'}</h3>
+                <button onclick="closeModal()" class="p-2 hover:bg-slate-700 rounded-lg"><i class="fas fa-times"></i></button>
+            </div>
+            <form action="${isEdit ? '/budgets/' + budget.id + '/edit' : '/budgets/add'}" method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">ক্যাটাগরি</label>
+                    <select name="category_id" required class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                        <option value="">নির্বাচন করুন</option>
+                        ${categories.filter(c => c.type === 'expense').map(c => 
+                            `<option value="${c.id}" ${budget && budget.category_id === c.id ? 'selected' : ''}>${c.name}</option>`
+                        ).join('')}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">পরিমাণ ({{ currency_symbol }})</label>
+                    <input type="number" step="0.01" name="amount" required value="${budget ? budget.amount : ''}"
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary" placeholder="0.00">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">সময়কাল</label>
+                    <select name="period" class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                        <option value="monthly" ${budget && budget.period === 'monthly' ? 'selected' : ''}>মাসিক</option>
+                        <option value="weekly" ${budget && budget.period === 'weekly' ? 'selected' : ''}>সাপ্তাহিক</option>
+                        <option value="yearly" ${budget && budget.period === 'yearly' ? 'selected' : ''}>বার্ষিক</option>
+                    </select>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 bg-slate-700 rounded-xl hover:bg-slate-600">বাতিল</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-primary rounded-xl hover:bg-primary/80">${isEdit ? 'আপডেট' : 'তৈরি'} করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    `;
+    document.getElementById('modalContainer').innerHTML = modal;
+}
+
+function showEditModal(id) {
+    fetch(`/api/budgets/${id}`).then(r => r.json()).then(b => showAddModal(b));
+}
+
+function closeModal(event) {
+    if (!event || event.target.classList.contains('modal-backdrop')) {
+        document.getElementById('modalContainer').innerHTML = '';
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}সেটিংস - Finance Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold">⚙️ সেটিংস</h1>
+    <p class="text-slate-400 mt-1">আপনার অ্যাকাউন্ট কাস্টমাইজ করুন</p>
+</div>
+
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Profile Settings -->
+    <div class="glass rounded-2xl p-6">
+        <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+            <i class="fas fa-user text-primary"></i>
+            প্রোফাইল সেটিংস
+        </h2>
+        <form action="/settings/profile" method="POST" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">নাম</label>
+                    <input type="text" name="name" value="{{ user.name }}" 
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">ইমেইল</label>
+                    <input type="email" name="email" value="{{ user.email }}" 
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">ব্যবহারকারীর নাম</label>
+                <input type="text" name="username" value="{{ user.username }}" 
+                       class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+            </div>
+            <button type="submit" class="px-6 py-2 bg-primary rounded-xl hover:bg-primary/80 transition-colors">
+                <i class="fas fa-save mr-2"></i>পরিবর্তন সংরক্ষণ
+            </button>
+        </form>
+    </div>
+
+    <!-- Currency Settings -->
+    <div class="glass rounded-2xl p-6">
+        <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+            <i class="fas fa-coins text-warning"></i>
+            মুদ্রা সেটিংস
+        </h2>
+        <form action="/settings/currency" method="POST" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">মুদ্রা সংকেত</label>
+                    <select name="currency_code" class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                        <option value="BDT" {{ user.currency_code == 'BDT' ? 'selected' : '' }}>BDT (৳)</option>
+                        <option value="USD" {{ user.currency_code == 'USD' ? 'selected' : '' }}>USD ($)</option>
+                        <option value="EUR" {{ user.currency_code == 'EUR' ? 'selected' : '' }}>EUR (€)</option>
+                        <option value="GBP" {{ user.currency_code == 'GBP' ? 'selected' : '' }}>GBP (£)</option>
+                        <option value="INR" {{ user.currency_code == 'INR' ? 'selected' : '' }}>INR (₹)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">তারিখ ফরম্যাট</label>
+                    <select name="date_format" class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                        <option value="dd/mm/yyyy" {{ user.date_format == 'dd/mm/yyyy' ? 'selected' : '' }}>DD/MM/YYYY</option>
+                        <option value="mm/dd/yyyy" {{ user.date_format == 'mm/dd/yyyy' ? 'selected' : '' }}>MM/DD/YYYY</option>
+                        <option value="yyyy-mm-dd" {{ user.date_format == 'yyyy-mm-dd' ? 'selected' : '' }}>YYYY-MM-DD</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="px-6 py-2 bg-primary rounded-xl hover:bg-primary/80 transition-colors">
+                <i class="fas fa-save mr-2"></i>সংরক্ষণ
+            </button>
+        </form>
+    </div>
+
+    <!-- Password Change -->
+    <div class="glass rounded-2xl p-6">
+        <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+            <i class="fas fa-lock text-danger"></i>
+            পাসওয়ার্ড পরিবর্তন
+        </h2>
+        <form action="/settings/password" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">বর্তমান পাসওয়ার্ড</label>
+                <input type="password" name="current_password" required
+                       class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">নতুন পাসওয়ার্ড</label>
+                    <input type="password" name="new_password" required
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">নিশ্চিত করুন</label>
+                    <input type="password" name="confirm_password" required
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                </div>
+            </div>
+            <button type="submit" class="px-6 py-2 bg-danger rounded-xl hover:bg-danger/80 transition-colors">
+                <i class="fas fa-key mr-2"></i>পাসওয়ার্ড আপডেট
+            </button>
+        </form>
+    </div>
+
+    <!-- Notification Settings -->
+    <div class="glass rounded-2xl p-6">
+        <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+            <i class="fas fa-bell text-accent"></i>
+            বিজ্ঞপ্তি সেটিংস
+        </h2>
+        <form action="/settings/notifications" method="POST" class="space-y-4">
+            <div class="space-y-3">
+                <label class="flex items-center justify-between p-3 bg-slate-800/50 rounded-xl cursor-pointer">
+                    <div>
+                        <p class="font-medium">বাজেট সতর্কতা</p>
+                        <p class="text-sm text-slate-400">বাজেট ৮০% অতিক্রম করলে জানাবে</p>
+                    </div>
+                    <input type="checkbox" name="budget_alerts" {{ user.budget_alerts ? 'checked' : '' }} 
+                           class="w-5 h-5 rounded bg-slate-700 border-slate-600 text-primary focus:ring-primary">
+                </label>
+                <label class="flex items-center justify-between p-3 bg-slate-800/50 rounded-xl cursor-pointer">
+                    <div>
+                        <p class="font-medium">সপ্তাহিক সারাংশ</p>
+                        <p class="text-sm text-slate-400">প্রতি সপ্তাহে আপনার খরচের সারাংশ পাঠাবে</p>
+                    </div>
+                    <input type="checkbox" name="weekly_summary" {{ user.weekly_summary ? 'checked' : '' }} 
+                           class="w-5 h-5 rounded bg-slate-700 border-slate-600 text-primary focus:ring-primary">
+                </label>
+                <label class="flex items-center justify-between p-3 bg-slate-800/50 rounded-xl cursor-pointer">
+                    <div>
+                        <p class="font-medium">গোল অর্জন</p>
+                        <p class="text-sm text-slate-400">সেভিংস গোল পূরণ হলে জানাবে</p>
+                    </div>
+                    <input type="checkbox" name="goal_achieved" {{ user.goal_achieved ? 'checked' : '' }} 
+                           class="w-5 h-5 rounded bg-slate-700 border-slate-600 text-primary focus:ring-primary">
+                </label>
+            </div>
+            <button type="submit" class="px-6 py-2 bg-primary rounded-xl hover:bg-primary/80 transition-colors">
+                <i class="fas fa-save mr-2"></i>সংরক্ষণ
+            </button>
+        </form>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="glass rounded-2xl p-6 border border-danger/30">
+        <h2 class="text-xl font-bold mb-4 flex items-center gap-2 text-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            বিপজ্জনক অঞ্চল
+        </h2>
+        <p class="text-slate-400 mb-4">এই পরিবর্তনগুলি অপরিবর্তনীয়। সতর্ক থাকুন।</p>
+        <div class="flex gap-3">
+            <button onclick="exportData()" class="px-4 py-2 bg-warning/20 text-warning rounded-xl hover:bg-warning/30 transition-colors">
+                <i class="fas fa-download mr-2"></i>ডেটা ব্যাকআপ
+            </button>
+            <button onclick="confirmAction('/settings/export/all', 'সব ডেটা এক্সপোর্ট করতে চান?')" class="px-4 py-2 bg-slate-700 rounded-xl hover:bg-slate-600 transition-colors">
+                <i class="fas fa-file-export mr-2"></i>সব এক্সপোর্ট
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function exportData() {
+    window.location.href = '/settings/export?format=json';
+}
+</script>
+{% endblock %}

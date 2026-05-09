@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}প্রোফাইল - Finance Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold">👤 প্রোফাইল</h1>
+    <p class="text-slate-400 mt-1">আপনার অ্যাকাউন্ট পরিচালনা করুন</p>
+</div>
+
+<div class="max-w-4xl mx-auto">
+    <!-- Profile Header -->
+    <div class="glass rounded-2xl p-8 mb-6 text-center">
+        <div class="relative inline-block">
+            <div class="w-32 h-32 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-4xl font-bold mx-auto mb-4">
+                {{ user.name[0]|upper if user.name else user.username[0]|upper }}
+            </div>
+            <button class="absolute bottom-2 right-2 w-10 h-10 bg-accent rounded-full flex items-center justify-center hover:bg-accent/80 transition-colors">
+                <i class="fas fa-camera"></i>
+            </button>
+        </div>
+        <h2 class="text-2xl font-bold">{{ user.name }}</h2>
+        <p class="text-slate-400">@{{ user.username }}</p>
+        <p class="text-sm text-slate-500 mt-2">সদস্য হয়েছেন: {{ user.created_at.strftime('%d %b %Y') if user.created_at else 'N/A' }}</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="glass rounded-xl p-4 text-center">
+            <p class="text-3xl font-bold text-primary">{{ stats.total_transactions }}</p>
+            <p class="text-sm text-slate-400">মোট লেনদেন</p>
+        </div>
+        <div class="glass rounded-xl p-4 text-center">
+            <p class="text-3xl font-bold text-success">{{ stats.total_accounts }}</p>
+            <p class="text-sm text-slate-400">অ্যাকাউন্ট</p>
+        </div>
+        <div class="glass rounded-xl p-4 text-center">
+            <p class="text-3xl font-bold text-accent">{{ stats.total_goals }}</p>
+            <p class="text-sm text-slate-400">গোল সম্পন্ন</p>
+        </div>
+    </div>
+
+    <!-- Profile Form -->
+    <div class="glass rounded-2xl p-6">
+        <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+            <i class="fas fa-user-edit text-primary"></i>
+            প্রোফাইল সম্পাদনা
+        </h3>
+        <form action="/profile/update" method="POST" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">পুরো নাম</label>
+                    <input type="text" name="name" value="{{ user.name }}" required
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">ব্যবহারকারী নাম</label>
+                    <input type="text" name="username" value="{{ user.username }}" required
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-primary">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">ইমেইল</label>
+                <input type="email" name="email" value="{{ user.email }}" required
+                       class="w-full bg-slate-800 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-primary">
+            </div>
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">ফোন নম্বর</label>
+                <input type="tel" name="phone" value="{{ user.phone or '' }}"
+                       class="w-full bg-slate-800 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-primary" placeholder="+880 1XXX XXXXXX">
+            </div>
+            <button type="submit" class="px-6 py-3 bg-primary rounded-xl hover:bg-primary/80 transition-colors">
+                <i class="fas fa-save mr-2"></i>প্রোফাইল আপডেট করুন
+            </button>
+        </form>
+    </div>
+
+    <!-- Change Password -->
+    <div class="glass rounded-2xl p-6 mt-6">
+        <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+            <i class="fas fa-key text-warning"></i>
+            পাসওয়ার্ড পরিবর্তন
+        </h3>
+        <form action="/profile/password" method="POST" class="space-y-4">
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">বর্তমান পাসওয়ার্ড</label>
+                <input type="password" name="current_password" required
+                       class="w-full bg-slate-800 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-primary">
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">নতুন পাসওয়ার্ড</label>
+                    <input type="password" name="new_password" required
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">নিশ্চিত করুন</label>
+                    <input type="password" name="confirm_password" required
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-3 px-4 focus:outline-none focus:border-primary">
+                </div>
+            </div>
+            <button type="submit" class="px-6 py-3 bg-warning rounded-xl hover:bg-warning/80 transition-colors">
+                <i class="fas fa-lock mr-2"></i>পাসওয়ার্ড আপডেট
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

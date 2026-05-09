@@ -1,0 +1,27 @@
+# ========================================
+# Prometheus Configuration
+# ========================================
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files: []
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Flask application
+  - job_name: 'finance-tracker'
+    static_configs:
+      - targets: ['web:5000']
+    metrics_path: '/metrics'
+    scrape_interval: 30s

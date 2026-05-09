@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}ক্যাটাগরি - Finance Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-bold">🏷️ ক্যাটাগরি</h1>
+        <p class="text-slate-400 mt-1">আয় ও খরচের শ্রেণীবিভাগ</p>
+    </div>
+    <button onclick="showAddModal()" class="px-6 py-3 bg-gradient-to-r from-primary to-secondary rounded-xl font-medium hover:opacity-90 transition-opacity flex items-center gap-2">
+        <i class="fas fa-plus"></i>
+        <span>নতুন ক্যাটাগরি</span>
+    </button>
+</div>
+
+<!-- Categories Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Income Categories -->
+    <div class="glass rounded-2xl p-6">
+        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+            <span class="w-8 h-8 bg-success/20 rounded-lg flex items-center justify-center">
+                <i class="fas fa-arrow-down text-success"></i>
+            </span>
+            আয় ক্যাটাগরি
+        </h2>
+        <div class="space-y-2">
+            {% for cat in income_categories %}
+            <div class="flex items-center justify-between p-3 rounded-xl hover:bg-slate-800/50 group">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: {{ cat.color }}30; color: {{ cat.color }}">
+                        <i class="{{ cat.icon or 'fas fa-tag' }}"></i>
+                    </div>
+                    <span class="font-medium">{{ cat.name }}</span>
+                </div>
+                <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="showEditModal({{ cat.id }})" class="p-2 hover:bg-slate-700 rounded-lg">
+                        <i class="fas fa-edit text-slate-400 text-sm"></i>
+                    </button>
+                    <button onclick="confirmAction('{{ url_for('main.delete_category', id=cat.id) }}', 'এই ক্যাটাগরি মুছে ফেলতে চান?')" class="p-2 hover:bg-slate-700 rounded-lg">
+                        <i class="fas fa-trash text-slate-400 text-sm"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Expense Categories -->
+    <div class="glass rounded-2xl p-6">
+        <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+            <span class="w-8 h-8 bg-danger/20 rounded-lg flex items-center justify-center">
+                <i class="fas fa-arrow-up text-danger"></i>
+            </span>
+            খরচ ক্যাটাগরি
+        </h2>
+        <div class="space-y-2 max-h-[500px] overflow-y-auto">
+            {% for cat in expense_categories %}
+            <div class="flex items-center justify-between p-3 rounded-xl hover:bg-slate-800/50 group">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: {{ cat.color }}30; color: {{ cat.color }}">
+                        <i class="{{ cat.icon or 'fas fa-tag' }}"></i>
+                    </div>
+                    <span class="font-medium">{{ cat.name }}</span>
+                </div>
+                <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onclick="showEditModal({{ cat.id }})" class="p-2 hover:bg-slate-700 rounded-lg">
+                        <i class="fas fa-edit text-slate-400 text-sm"></i>
+                    </button>
+                    <button onclick="confirmAction('{{ url_for('main.delete_category', id=cat.id) }}', 'এই ক্যাটাগরি মুছে ফেলতে চান?')" class="p-2 hover:bg-slate-700 rounded-lg">
+                        <i class="fas fa-trash text-slate-400 text-sm"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const ICONS = ['fa-home', 'fa-car', 'fa-utensils', 'fa-shopping-bag', 'fa-film', 'fa-plane', 'fa-graduation-cap', 'fa-heart', 'fa-bolt', 'fa-water', 'fa-gamepad', 'fa-gift', 'fa-briefcase', 'fa-wallet', 'fa-coffee', 'fa-tshirt'];
+
+function showAddModal(cat = null) {
+    const isEdit = cat !== null;
+    document.getElementById('modalContainer').innerHTML = `
+    <div class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop" onclick="closeModal(event)">
+        <div class="glass rounded-2xl p-6 w-full max-w-md mx-4 animate-fade-in" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">${isEdit ? 'ক্যাটাগরি সম্পাদনা' : 'নতুন ক্যাটাগরি'}</h3>
+                <button onclick="closeModal()" class="p-2 hover:bg-slate-700 rounded-lg"><i class="fas fa-times"></i></button>
+            </div>
+            <form action="${isEdit ? '/categories/' + cat.id + '/edit' : '/categories/add'}" method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">নাম</label>
+                    <input type="text" name="name" required value="${cat ? cat.name : ''}"
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">টাইপ</label>
+                    <select name="type" class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                        <option value="expense" ${cat && cat.type === 'expense' ? 'selected' : ''}>খরচ</option>
+                        <option value="income" ${cat && cat.type === 'income' ? 'selected' : ''}>আয়</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">আইকন</label>
+                    <select name="icon" id="iconSelect" class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                        ${ICONS.map(i => `<option value="${i}" ${cat && cat.icon === i ? 'selected' : ''}><i class="fas ${i}"></i> ${i}</option>`).join('')}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">রঙ</label>
+                    <div class="flex gap-2 flex-wrap">
+                        ${['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#06b6d4', '#84cc16'].map(c => 
+                            `<button type="button" onclick="selectColor('${c}')" class="w-8 h-8 rounded-lg border-2 ${cat && cat.color === c ? 'border-white' : 'border-transparent'}" style="background: ${c}"></button>`
+                        ).join('')}
+                        <input type="color" name="color" id="colorInput" value="${cat ? cat.color : '#6366f1'}" class="w-8 h-8 rounded-lg cursor-pointer">
+                    </div>
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 bg-slate-700 rounded-xl hover:bg-slate-600">বাতিল</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-primary rounded-xl hover:bg-primary/80">${isEdit ? 'আপডেট' : 'তৈরি'} করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    `;
+}
+
+function selectColor(color) {
+    document.getElementById('colorInput').value = color;
+}
+
+function showEditModal(id) {
+    fetch(`/api/categories/${id}`).then(r => r.json()).then(c => showAddModal(c));
+}
+
+function closeModal(event) {
+    if (!event || event.target.classList.contains('modal-backdrop')) {
+        document.getElementById('modalContainer').innerHTML = '';
+    }
+}
+</script>
+{% endblock %}

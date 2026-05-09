@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ব্যক্তিগত আর্থিক ব্যবস্থাপনা অ্যাপ্লিকেশন">
+    <title>{% block title %}💰 Finance Tracker{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#00d4aa',
+                        success: '#22c55e',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                        dark: {
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                            600: '#475569',
+                            500: '#64748b',
+                        }
+                    },
+                    fontFamily: {
+                        bengali: ['Noto Sans Bengali', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <style>
+        * {
+            font-family: 'Noto Sans Bengali', 'Segoe UI', sans-serif;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        .animate-slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        /* Glass Effect */
+        .glass {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Gradient Cards */
+        .gradient-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        /* Pulse Animation for Notifications */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            animation: pulse-ring 1.5s infinite;
+            opacity: 0;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive Table */
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        /* Badge Styles */
+        .badge-income {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+        .badge-expense {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+        
+        /* Modal */
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="fixed top-4 right-4 z-50 space-y-2">
+            {% for category, message in messages %}
+            <div class="animate-fade-in glass px-4 py-3 rounded-lg flex items-center gap-3 shadow-lg
+                        {% if category == 'success' %}border-l-4 border-success
+                        {% elif category == 'error' %}border-l-4 border-danger
+                        {% else %}border-l-4 border-warning{% endif %}">
+                <i class="fas fa-{% if category == 'success' %}check-circle text-success
+                    {% elif category == 'error' %}exclamation-circle text-danger
+                    {% else %}info-circle text-warning{% endif %}"></i>
+                <span>{{ message }}</span>
+                <button onclick="this.parentElement.remove()" class="ml-4 hover:text-gray-300">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <div class="flex min-h-screen">
+        {% if current_user.is_authenticated %}
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 bg-slate-800 border-r border-slate-700">
+            <div class="flex flex-col h-full">
+                <!-- Logo -->
+                <div class="p-6 border-b border-slate-700">
+                    <a href="{{ url_for('main.dashboard') }}" class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                            <i class="fas fa-coins text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-lg">Finance Tracker</h1>
+                            <p class="text-xs text-slate-400">ব্যক্তিগত অর্থ ব্যবস্থাপনা</p>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- Navigation -->
+                <nav class="flex-1 p-4 space-y-1">
+                    <a href="{{ url_for('main.dashboard') }}" class="nav-item {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+                        <i class="fas fa-home w-6"></i>
+                        <span>ড্যাশবোর্ড</span>
+                    </a>
+                    <a href="{{ url_for('main.accounts') }}" class="nav-item {% if request.endpoint == 'main.accounts' %}active{% endif %}">
+                        <i class="fas fa-wallet w-6"></i>
+                        <span>অ্যাকাউন্ট</span>
+                    </a>
+                    <a href="{{ url_for('main.transactions') }}" class="nav-item {% if request.endpoint == 'main.transactions' %}active{% endif %}">
+                        <i class="fas fa-exchange-alt w-6"></i>
+                        <span>লেনদেন</span>
+                    </a>
+                    <a href="{{ url_for('main.categories') }}" class="nav-item {% if request.endpoint == 'main.categories' %}active{% endif %}">
+                        <i class="fas fa-tags w-6"></i>
+                        <span>ক্যাটাগরি</span>
+                    </a>
+                    <a href="{{ url_for('main.budgets') }}" class="nav-item {% if request.endpoint == 'main.budgets' %}active{% endif %}">
+                        <i class="fas fa-chart-pie w-6"></i>
+                        <span>বাজেট</span>
+                    </a>
+                    <a href="{{ url_for('main.goals') }}" class="nav-item {% if request.endpoint == 'main.goals' %}active{% endif %}">
+                        <i class="fas fa-bullseye w-6"></i>
+                        <span>সেভিংস গোল</span>
+                    </a>
+                    <a href="{{ url_for('main.reports') }}" class="nav-item {% if request.endpoint == 'main.reports' %}active{% endif %}">
+                        <i class="fas fa-chart-bar w-6"></i>
+                        <span>রিপোর্ট</span>
+                    </a>
+                    
+                    <div class="border-t border-slate-700 my-4"></div>
+                    
+                    <a href="{{ url_for('main.settings') }}" class="nav-item {% if request.endpoint == 'main.settings' %}active{% endif %}">
+                        <i class="fas fa-cog w-6"></i>
+                        <span>সেটিংস</span>
+                    </a>
+                    {% if current_user.username == 'admin' %}
+                    <a href="{{ url_for('admin.dashboard') }}" class="nav-item {% if request.endpoint and 'admin' in request.endpoint %}active{% endif %}">
+                        <i class="fas fa-shield-alt w-6"></i>
+                        <span>অ্যাডমিন</span>
+                    </a>
+                    {% endif %}
+                </nav>
+                
+                <!-- User Profile -->
+                <div class="p-4 border-t border-slate-700">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center">
+                            <span class="font-bold">{{ current_user.username[0]|upper }}</span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium truncate">{{ current_user.get_full_name() }}</p>
+                            <p class="text-xs text-slate-400">@{{ current_user.username }}</p>
+                        </div>
+                        <a href="{{ url_for('auth.logout') }}" class="p-2 hover:bg-slate-700 rounded-lg transition-colors" title="লগআউট">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Mobile Menu Button -->
+        <button id="menuBtn" class="lg:hidden fixed top-4 left-4 z-50 p-2 bg-slate-800 rounded-lg">
+            <i class="fas fa-bars"></i>
+        </button>
+        {% endif %}
+        
+        <!-- Content Area -->
+        <main class="flex-1 min-h-screen {% if current_user.is_authenticated %}lg:p-6 p-4 pt-16 lg:pt-6{% endif %}">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    <!-- Modal Container -->
+    <div id="modalContainer"></div>
+    
+    <!-- JavaScript -->
+    <script>
+        // Sidebar Toggle (Mobile)
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        if (menuBtn && sidebar) {
+            menuBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+            });
+        }
+        
+        // Auto-hide alerts
+        setTimeout(() => {
+            document.querySelectorAll('.animate-fade-in').forEach(alert => {
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+        
+        // Format currency
+        function formatCurrency(amount, symbol = '৳') {
+            return symbol + amount.toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        
+        // Format date
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        
+        // Simple modal
+        function showModal(title, content, actions = '') {
+            const container = document.getElementById('modalContainer');
+            container.innerHTML = `
+                <div class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop" onclick="closeModal(event)">
+                    <div class="glass rounded-2xl p-6 w-full max-w-md mx-4 animate-fade-in" onclick="event.stopPropagation()">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold">${title}</h3>
+                            <button onclick="closeModal()" class="p-2 hover:bg-slate-700 rounded-lg">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="mb-4">${content}</div>
+                        ${actions ? `<div class="flex justify-end gap-2">${actions}</div>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function closeModal(event) {
+            if (!event || event.target.classList.contains('modal-backdrop')) {
+                document.getElementById('modalContainer').innerHTML = '';
+            }
+        }
+        
+        // Confirm dialog
+        function confirmAction(url, message = 'আপনি কি নিশ্চিত?') {
+            showModal('নিশ্চিতকরণ', `<p class="text-slate-300">${message}</p>`, `
+                <button onclick="closeModal()" class="px-4 py-2 bg-slate-700 rounded-lg hover:bg-slate-600">বাতিল</button>
+                <form action="${url}" method="POST" class="inline">
+                    <button type="submit" class="px-4 py-2 bg-danger rounded-lg hover:bg-red-600">নিশ্চিত</button>
+                </form>
+            `);
+        }
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

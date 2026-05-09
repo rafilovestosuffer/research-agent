@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}সেভিংস গোল - Finance Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-bold">🎯 সেভিংস গোল</h1>
+        <p class="text-slate-400 mt-1">আপনার আর্থিক লক্ষ্য অর্জন করুন</p>
+    </div>
+    <button onclick="showAddModal()" class="px-6 py-3 bg-gradient-to-r from-primary to-secondary rounded-xl font-medium hover:opacity-90 transition-opacity flex items-center gap-2">
+        <i class="fas fa-plus"></i>
+        <span>নতুন গোল</span>
+    </button>
+</div>
+
+<!-- Goals Progress -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+    {% for goal in goals %}
+    <div class="glass rounded-2xl p-6 relative overflow-hidden group">
+        {% if goal.progress >= 100 %}
+        <div class="absolute top-2 right-2 bg-success text-white text-xs px-2 py-1 rounded-full">
+            <i class="fas fa-check mr-1"></i>সম্পন্ন!
+        </div>
+        {% endif %}
+        
+        <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-accent/20 text-accent flex items-center justify-center">
+                    <i class="fas fa-bullseye text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg">{{ goal.name }}</h3>
+                    <p class="text-sm text-slate-400">{{ goal.category }}</p>
+                </div>
+            </div>
+            <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button onclick="showEditModal({{ goal.id }})" class="p-2 hover:bg-slate-700 rounded-lg">
+                    <i class="fas fa-edit text-slate-400"></i>
+                </button>
+                <button onclick="confirmAction('{{ url_for('main.delete_goal', id=goal.id) }}', 'এই গোল মুছে ফেলতে চান?')" class="p-2 hover:bg-slate-700 rounded-lg">
+                    <i class="fas fa-trash text-slate-400"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="mb-4">
+            <div class="flex justify-between text-sm mb-2">
+                <span class="text-slate-400">{{ currency_symbol }}{{ "{:,.2f}".format(goal.current_amount) }}</span>
+                <span class="font-medium">{{ currency_symbol }}{{ "{:,.2f}".format(goal.target_amount) }}</span>
+            </div>
+            <div class="w-full bg-slate-700 rounded-full h-3 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-accent to-success transition-all duration-500" 
+                     style="width: {{ [goal.progress, 100]|min }}%"></div>
+            </div>
+        </div>
+        
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-2xl font-bold {% if goal.progress >= 100 %}text-success{% else %}text-accent{% endif %}">{{ goal.progress|int }}%</p>
+                <p class="text-xs text-slate-400">অর্জিত</p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm text-slate-300">{{ currency_symbol }}{{ "{:,.2f}".format(goal.target_amount - goal.current_amount) }}</p>
+                <p class="text-xs text-slate-400">বাকি আছে</p>
+            </div>
+        </div>
+        
+        {% if goal.target_date %}
+        <div class="mt-4 pt-4 border-t border-slate-700 flex items-center justify-between">
+            <span class="text-sm text-slate-400">
+                <i class="fas fa-calendar mr-1"></i>লক্ষ্য তারিখ
+            </span>
+            <span class="text-sm font-medium">{{ goal.target_date.strftime('%d %b %Y') }}</span>
+        </div>
+        {% endif %}
+        
+        <button onclick="showContributeModal({{ goal.id }}, '{{ goal.name }}', {{ goal.target_amount - goal.current_amount }})" 
+                class="w-full mt-4 px-4 py-2 bg-accent/20 text-accent rounded-xl hover:bg-accent/30 transition-colors">
+            <i class="fas fa-plus mr-2"></i>অর্থ জমা করুন
+        </button>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not goals %}
+<div class="text-center py-16 glass rounded-2xl">
+    <div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-bullseye text-slate-600 text-3xl"></i>
+    </div>
+    <h3 class="text-xl font-bold mb-2">কোনো গোল নেই</h3>
+    <p class="text-slate-400 mb-6">আপনার প্রথম সেভিংস গোল তৈরি করুন</p>
+    <button onclick="showAddModal()" class="px-6 py-3 bg-primary rounded-xl font-medium hover:bg-primary/80 transition-colors">
+        <i class="fas fa-plus mr-2"></i>গোল তৈরি করুন
+    </button>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showAddModal(goal = null) {
+    const isEdit = goal !== null;
+    document.getElementById('modalContainer').innerHTML = `
+    <div class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop" onclick="closeModal(event)">
+        <div class="glass rounded-2xl p-6 w-full max-w-md mx-4 animate-fade-in" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">${isEdit ? 'গোল সম্পাদনা' : 'নতুন গোল'}</h3>
+                <button onclick="closeModal()" class="p-2 hover:bg-slate-700 rounded-lg"><i class="fas fa-times"></i></button>
+            </div>
+            <form action="${isEdit ? '/goals/' + goal.id + '/edit' : '/goals/add'}" method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">গোলের নাম</label>
+                    <input type="text" name="name" required value="${goal ? goal.name : ''}"
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary" placeholder="যেমন: নতুন গাড়ি">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">টার্গেট পরিমাণ ({{ currency_symbol }})</label>
+                    <input type="number" step="0.01" name="target_amount" required value="${goal ? goal.target_amount : ''}"
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary" placeholder="0.00">
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">লক্ষ্য তারিখ (ঐচ্ছিক)</label>
+                    <input type="date" name="target_date" value="${goal && goal.target_date ? goal.target_date : ''}"
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary">
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 bg-slate-700 rounded-xl hover:bg-slate-600">বাতিল</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-primary rounded-xl hover:bg-primary/80">${isEdit ? 'আপডেট' : 'তৈরি'} করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    `;
+}
+
+function showContributeModal(id, name, remaining) {
+    document.getElementById('modalContainer').innerHTML = `
+    <div class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop" onclick="closeModal(event)">
+        <div class="glass rounded-2xl p-6 w-full max-w-md mx-4 animate-fade-in" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">${name}-এ জমা করুন</h3>
+                <button onclick="closeModal()" class="p-2 hover:bg-slate-700 rounded-lg"><i class="fas fa-times"></i></button>
+            </div>
+            <form action="/goals/${id}/contribute" method="POST" class="space-y-4">
+                <div class="bg-accent/10 rounded-xl p-4 text-center">
+                    <p class="text-sm text-slate-400">বাকি পরিমাণ</p>
+                    <p class="text-2xl font-bold text-accent">{{ currency_symbol }}${remaining.toLocaleString('en-BD', {minimumFractionDigits: 2})}</p>
+                </div>
+                <div>
+                    <label class="block text-sm text-slate-400 mb-2">জমা করুন ({{ currency_symbol }})</label>
+                    <input type="number" step="0.01" name="amount" required
+                           class="w-full bg-slate-800 border border-slate-600 rounded-xl py-2 px-4 focus:outline-none focus:border-primary" placeholder="0.00">
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeModal()" class="flex-1 px-4 py-2 bg-slate-700 rounded-xl hover:bg-slate-600">বাতিল</button>
+                    <button type="submit" class="flex-1 px-4 py-2 bg-accent rounded-xl hover:bg-accent/80">জমা করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    `;
+}
+
+function showEditModal(id) {
+    fetch(`/api/goals/${id}`).then(r => r.json()).then(g => showAddModal(g));
+}
+
+function closeModal(event) {
+    if (!event || event.target.classList.contains('modal-backdrop')) {
+        document.getElementById('modalContainer').innerHTML = '';
+    }
+}
+</script>
+{% endblock %}
